@@ -9,64 +9,71 @@ Elasticsearch
 ## Connecting portal with Elastic search 
 Connection to an accessible ElasticSearch instance is documented at https://github.com/Esri/geoportal-server-catalog/wiki/Elasticsearch-configuration.  The configuration document is at geoportal/src/main/resources/config/app-context.xml. The IEDA geoportal ElasticSearch is configured with the following parameters:
 Elastic context:
-_<beans:property name="clusterName" value="ieda-catalog-cluster" />_
-		_<beans:property name="indexName" value="metadata" />_
-		_<beans:property name="indexNameIsAlias" value="true" />_
-		_<beans:property name="autoCreateIndex" value="true" />_
-		_<beans:property name="allowFileId" value="false" />_
-		_<beans:property name="mappingsFile" value="config/elastic-mappings_hierarchy.json" />_
-		_<beans:property name="nodes">_
+```
+<beans:property name="clusterName" value="ieda-catalog-cluster" />
+		<beans:property name="indexName" value="metadata" />
+		<beans:property name="indexNameIsAlias" value="true" />
+		<beans:property name="autoCreateIndex" value="true" />
+		<beans:property name="allowFileId" value="false" />
+		<beans:property name="mappingsFile" value="config/elastic-mappings_hierarchy.json" />
+		<beans:property name="nodes">
 <!-- The list of host names within the Elasticsearch cluster, one value element per host -->
-			_<beans:list>_
-				_<beans:value>catalog-dev.iedadata.org</beans:value>_
-			_</beans:list>_
-		_</beans:property>_
+			<beans:list>
+				<beans:value>catalog-dev.iedadata.org</beans:value>
+			</beans:list>
+		</beans:property>
+```
 Harvester context defines host name where harvester is running:
-_<beans:property name="nodes">_
+```
+<beans:property name="nodes">
 <!-- The list of host names within the Harvester cluster, one value element per host -->
-			_<beans:list>_
-				_<beans:value>catalog-dev.iedadata.org</beans:value>_
-			_</beans:list>_
-		_</beans:property>_
+			<beans:list>
+				<beans:value>catalog-dev.iedadata.org</beans:value>
+			</beans:list>
+		</beans:property>
+```
 ## Login configuration, API permissions
 The configuration file  geoportal/src/main/resources/config/app-security.xml configures various access control elements. Line 13 “ <beans:import resource="authentication-simple.xml"/>” sets up user authentication by simple password. See https://github.com/Esri/geoportal-server-catalog/wiki/Security-configuration-Simple for more information. There are other authentication template configurations to use LDAP, ArcGIS, or Oauth, but these have not been test for IEDA.
 App-security.xml defines the roles that can access Get, Put, Post, Delete http requests on the API resources. The API is documented at https://github.com/Esri/geoportal-server-catalog/blob/master/geoportal/doc/api.txt 
 ## Users
 User names, passwords and roles are defined in geoportal/src/main/resources/config/authentication-simple.xml lines 12-16:
-
-
+```
         <security:user name="iedaadmin2" password="^i3d@Adm1n!" authorities="ROLE_ADMIN,ROLE_PUBLISHER" />
         <security:user name="iedapublisher" password="^i3d@pub!" authorities="ROLE_PUBLISHER" />
         <security:user name="user" password="user" authorities="ROLE_USER" />
+```
 ## Metadata schema configuration
 A configuration file is required for each input metadata format and usage profile. The configuration files define how each metadata format is recognized (evaluator.js), and passes the document to a component that parses the format (e.g. evaluatorISO.js).
 Base evaluator.  geoportal/src/main/resources/metadata/js/Evaluator.js
-Updates for IEDA process gmd (ISO19115/ISO19139) and gmi (ISO19115-2/ISO19139-2) metadata with the same parser. 
+Updates for IEDA process gmd (ISO19115/ISO19139) and gmi (ISO19115-2/ISO19139-2) metadata with the same parser.
+``` 
 	// IEDA update:  make interrogation path //gmd:MD_Metadata instead of /gmd:MD_Metadata; that will capture gmd:MD_Metadata elements that are in other wrappers
 	// change the details XSLT to the ISO19139ToHTML.xsl presentation, an updated presentation from USGIN
 	// Skip schema validation so can process invalid documents
            // toKnownXslt is null, could insert path to XSLT for pre processing here
-   _ "iso19115": {_
-    _key: "iso19115",_
-    _evaluator: G.evaluators.iso,_
-    _interrogationXPath: "//gmd:MD_Metadata",_
-    _identifier: "http://www.isotc211.org/2005/gmd",_
-    _detailsXslt: "metadata/details/iso-details/ISO19139ToHTML.xsl",_
+   "iso19115": {
+       key: "iso19115",
+       evaluator: G.evaluators.iso,
+       interrogationXPath: "//gmd:MD_Metadata",
+       identifier: "http://www.isotc211.org/2005/gmd",
+       detailsXslt: "metadata/details/iso-details/ISO19139ToHTML.xsl",
     //xsdLocation: "http://schemas.opengis.net/csw/2.0.2/profiles/apiso/1.0.0/apiso.xsd",
     //schematronXslt: "metadata/schematron/Gemini2_R2r2-schematron.xslt",
-    _toKnownXslt: null_
-  _},_
+       toKnownXslt: null
+       },
   // updates same as iso19115 evaluator
-  _"iso19115-2": {_
-    _key: "iso19115-2",_
-    _evaluator: G.evaluators.iso, _
-    _interrogationXPath: "//gmi:MI_Metadata",_
-    _identifier: "http://www.isotc211.org/2005/gmi",_
-    _detailsXslt: "metadata/details/iso-details/ISO19139ToHTML.xsl",_
+  "iso19115-2": {
+      key: "iso19115-2",
+      evaluator: G.evaluators.iso,
+      interrogationXPath: "//gmi:MI_Metadata",
+      identifier: "http://www.isotc211.org/2005/gmi",
+      detailsXslt: "metadata/details/iso-details/ISO19139ToHTML.xsl",
     //xsdLocation: "http://ngdc.noaa.gov/metadata/published/xsd/schema.xsd",
-   _ schematronXslt: null_
-  _}_
+      schematronXslt: null
+      }
+```
 The G.evaluators.iso parser (evaluator) is defined in the file EvaluatorFor_ISO.js (same directory as Evalutor.js). This program maps content from  xpaths in the ISO xml document to content in the ElasticSearch index fields. New index fields can be defined, but the index will need to be rebuilt.
+
 Customizations in EvaluatorFor_ISO.js are documented with comments in the javascript. 
 ## Language localization
 The geoportal is implemented with a resource file containing a javascript object that maps UI text items to the strings that should be presented. This allows language localization by substituting resource files that have strings in any language. The resource file is located at geoportal/src/main/webapp/nls/resource.js.  References to the language-localized string resoruces look like this: ${i18n.nav.signIn} in the html templates.  In some of the IEDA customizations,  these references to the resource.js file have been replaces by strings since we don’t plan on releases in different languages.
@@ -88,25 +95,33 @@ http://username:password@%catalog host location%/geoportal/elastic/metadata.
 Where ‘metadata’ is the name of the index. The host location currently is catalog-dev.iedadata.org:8080, but that will change in production.
 # Development environment:
 Modifications to the Geoportal application were done in the source code in a clone of the iedadata/geoportal-server-catalog repository, using Eclipse JEE Oxygen 4.7.1a (FOSS). To create the project, open Eclipse, create new project and point to the geoportal-server-catalog\geoportal directory. Commits were made frequently to document the changes being made. Development was mostly done on a separate branch. Pull requests were used to sync with some updates from the ESRI master.  
+
 A war file for testing was created by right-click on the geoportal project in the Eclipse Project Explorer, selecting ‘Export’ and ‘War file’ in the context menu that opens (make sure the ‘Java EE’  perspective is enabled to see this menu option). 
 # Deployment:
 Tomcat installation is in /opt/tomcat/webapps. To deploy geoportal, copy the war file generated from Eclipse to this directory and restart Tomcat.
 ## Restarting Geoportal
 Restart Geoportal by restarting the the host Tomcat instance.  Log in to the server.
+```
 $newgrp tomcat
 $ sudo /opt/tomcat/bin/catalina.sh stop
 [sudo] password:
 $ sudo /opt/tomcat/bin/catalina.sh start
+```
 If the war file in the webapps directory has been updated since last restart, it will be unpacked and deployed as a new Geoportal build.
 # Harvest tool
 Metadata harvesting into the geoportal is managed by a separate application. The IEDA integrated Catalog is currently using release 2.5.0, obtainable at https://github.com/Esri/geoportal-server-harvester/releases. Unzip the archive there, copy the harvester.war file to the Tomcat webapps directory, and restart Tomcat. 
-The harvester operates by executing tasks that collect metadata from an input broker and pass it to an output broker for processing.   Input brokers provide connection to various kinds of service end points. The IEDA Integrated Catalog content is currently havested using the Web Accessible Folder (WAF) broker.  Output brokers connect to several kinds of end points: Arcgis portal (not used by IEDA), Geoportal v2.5 (IEDA Geoportal), and a folder. Harvesting to a folder is useful for testing and debugging the harvest process. 
+The harvester operates by executing tasks that collect metadata from an input broker and pass it to an output broker for processing.   Input brokers provide connection to various kinds of service end points. The IEDA Integrated Catalog content is currently havested using the Web Accessible Folder (WAF) broker.  Output brokers connect to several kinds of end points: Arcgis portal (not used by IEDA), Geoportal v2.5 (IEDA Geoportal), and a folder. Harvesting to a folder is useful for testing and debugging the harvest process.
+ 
 Current endpoints:
+
 Input brokers
+
 ECL from IEDA: Web accessible folder.  http://get.iedadata.org/metadata/iso/ecl/
 MGDL from IEDA: Web accessible folder. http://get.iedadata.org/metadata/iso/mgdl/
 USAP from IEDA: Web accessible folder. http://get.iedadata.org/metadata/iso/usap/
+
 Output Broker
+
 Localhost: This is the IEDA Integrated Catalog Geoportal, running on the same Tomcat instance as the harvester.  http://localhost:8080/geoportal/.   User name gptadmin
 Harvests can be scheduled by clicking on the ‘schedule’ link in the ‘tasks’ view of the harvester.
 # Metadata sources
