@@ -38,8 +38,8 @@ App-security.xml defines the roles that can access Get, Put, Post, Delete http r
 ## Users
 User names, passwords and roles are defined in geoportal/src/main/resources/config/authentication-simple.xml lines 12-16:
 ```
-        <security:user name="iedaadmin2" password="^i3d@Adm1n!" authorities="ROLE_ADMIN,ROLE_PUBLISHER" />
-        <security:user name="iedapublisher" password="^i3d@pub!" authorities="ROLE_PUBLISHER" />
+        <security:user name="admin" password="pswdlll" authorities="ROLE_ADMIN,ROLE_PUBLISHER" />
+        <security:user name="publisher" password="passwd.." authorities="ROLE_PUBLISHER" />
         <security:user name="user" password="user" authorities="ROLE_USER" />
 ```
 ## Metadata schema configuration
